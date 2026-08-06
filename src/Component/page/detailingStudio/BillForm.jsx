@@ -49,11 +49,9 @@ function BillForm({ setCarWashBill, setSelectBillForm }) {
   ];
 
   return (
-    <div className="w-full mx-auto mt-6">
+    <div className="rounded-2xl border border-slate-200 bg-white p-1">
       {/* Title */}
-      <h1 className="text-[#262626] font-bold text-2xl text-center mb-6">
-        Car Detailing
-      </h1>
+      <div className="mb-6 border-b border-slate-100 px-4 pb-5 pt-3"><p className="text-xs font-bold uppercase tracking-wider text-blue-600">Detailing billing</p><h1 className="mt-1 text-xl font-bold text-slate-800">Add detailing record</h1><p className="mt-1 text-sm text-slate-500">Record the vehicle, selected service and staff commission.</p></div>
 
       {/* Formik wrapper for form state management */}
       <Formik initialValues={initialValues} onSubmit={handleSubmit}>
@@ -64,7 +62,7 @@ function BillForm({ setCarWashBill, setSelectBillForm }) {
           }, [setFieldValue]);
 
           return (
-            <Form className="space-y-4">
+            <Form className="px-4 pb-4">
               {/* Hidden category field */}
               <div className="hidden">
                 <CustomInput
@@ -77,11 +75,7 @@ function BillForm({ setCarWashBill, setSelectBillForm }) {
               </div>
 
               {/* Car name input */}
-              <CustomInput
-                name="carNameDetailing"
-                type="text"
-                label="Car Name"
-              />
+              <div className="grid gap-x-4 md:grid-cols-2"><CustomInput name="carNameDetailing" type="text" label="Vehicle name" placeholder="e.g. Honda Civic" />
 
               {/* Polish type select */}
               <CustomSelect
@@ -90,9 +84,10 @@ function BillForm({ setCarWashBill, setSelectBillForm }) {
                 option={detailingPolishOptions}
                 onChange={(e) => setFieldValue("polish", e.target.value)}
               />
+              </div>
 
               {/* Detailing master select */}
-              <CustomSelect
+              <div className="grid gap-x-4 md:grid-cols-2"><CustomSelect
                 name="detailingMaster"
                 label="Detailing Master"
                 option={detailingMasterOptions}
@@ -100,12 +95,12 @@ function BillForm({ setCarWashBill, setSelectBillForm }) {
               />
 
               {/* Bill and Commission inputs */}
-              <CustomInput name="detailingBill" type="text" label="Bill" />
-              <CustomInput name="commission" type="text" label="Commission" />
+              <CustomInput name="detailingBill" type="number" label="Bill amount (PKR)" placeholder="0" />
+              </div><CustomInput name="commission" type="number" label="Commission (PKR)" placeholder="0" />
 
               {/* Submit button */}
-              <div className="mt-8">
-                <CustomButton type="submit" title="Submit" />
+              <div className="mt-6 border-t border-slate-100 pt-5">
+                <CustomButton type="submit" title="Add to bill" />
               </div>
             </Form>
           );

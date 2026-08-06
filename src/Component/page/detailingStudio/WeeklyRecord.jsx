@@ -73,16 +73,7 @@ function WeeklyRecord() {
   ];
 
   return (
-    <div className='w-[90%]'>
-      <div>
-        <h1 className='my-4 font-[500] text-[24px]'>
-          Weekly Sale Record (Only Current Week)
-        </h1>
-      </div>
-      <div>
-        <CustomTable rows={weeklyDetailingStudioSales} columns={weeklyDetailingStudioColumns} />
-      </div>
-    </div>
+    <section className="w-full"><div className="mb-5 flex items-end justify-between"><div><p className="text-xs font-bold uppercase tracking-wider text-blue-600">Weekly performance</p><h1 className="text-xl font-bold text-slate-800">Current week sales</h1><p className="text-sm text-slate-500">Detailing records from the active weekly period.</p></div><span className="rounded-full bg-blue-50 px-3 py-1 text-sm font-bold text-blue-700">{weeklyDetailingStudioSales.length} bills</span></div><CustomTable rows={weeklyDetailingStudioSales} columns={weeklyDetailingStudioColumns} /></section>
   );
 }
 

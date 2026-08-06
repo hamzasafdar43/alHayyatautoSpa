@@ -1,15 +1,16 @@
+import { Form, Formik } from "formik";
 import React, { useEffect } from "react";
-import { Formik, Form } from "formik";
-import { useDispatch } from "react-redux";
-import CustomInput from "../../common/CustomInput";
-import CustomButton from "../../common/CustomButton";
-import CustomSelect from "../../common/CustomSelect";
-import { fetchUsers } from "../../../features/createSlice";
 import {
   useGetAllEmployeesQuery,
   useUpdateBillMutation,
 } from "../../../features/Api";
+
+import CustomButton from "../../common/CustomButton";
+import CustomInput from "../../common/CustomInput";
+import CustomSelect from "../../common/CustomSelect";
+import { fetchUsers } from "../../../features/createSlice";
 import { showToast } from "../../common/CustomToast";
+import { useDispatch } from "react-redux";
 
 function BillForm({
   isOpenUpdateRecod,
@@ -74,10 +75,12 @@ function BillForm({
   };
 
   return (
-    <div>
-      <h1 className="text-[#262626] font-[700] text-2xl text-center mb-6">
-        {isOpenUpdateRecod ? "Update Record" : "Generate Bill"}
-      </h1>
+    <div className="rounded-2xl border border-slate-200 bg-white p-1">
+      <div className="mb-6 border-b border-slate-100 px-4 pb-5 pt-3">
+        <p className="text-xs font-bold uppercase tracking-wider text-blue-600">Car wash billing</p>
+        <h1 className="mt-1 text-xl font-bold text-slate-800">{isOpenUpdateRecod ? "Update wash record" : "Add wash record"}</h1>
+        <p className="mt-1 text-sm text-slate-500">Record the vehicle, assigned washer and payment details.</p>
+      </div>
 
       <Formik
         initialValues={initialValues}
@@ -89,20 +92,22 @@ function BillForm({
           }, [setFieldValue]);
 
           return (
-            <Form>
+            <Form className="px-4 pb-4">
               {/* Category */}
               {!isOpenUpdateRecod && (
+                
                 <CustomInput
                   name="category"
                   type="text"
-                  label="Category"
                   value={values.category}
+                  className="hidden"
                   disabled
                 />
               )}
 
               {/* Car Name */}
-              <CustomInput name="carName" type="text" label="Car Name" />
+              <div className="grid gap-x-4 md:grid-cols-2">
+              <CustomInput name="carName" type="text" label="Vehicle name" placeholder="e.g. Toyota Corolla" />
 
               {/* Car Washer */}
               <CustomSelect
@@ -111,27 +116,28 @@ function BillForm({
                 option={carWasherOptions}
                 onChange={(e) => setFieldValue("carWasher", e.target.value)}
               />
+              </div>
 
-              {/* Bill */}
-              <CustomInput name="bill" type="number" label="Bill" />
+              <div className="grid gap-x-4 md:grid-cols-2">
+                <CustomInput name="bill" type="number" label="Bill amount (PKR)" placeholder="0" />
+                <CustomInput name="commission" type="number" label="Commission (PKR)" placeholder="0" />
+              </div>
 
               {/* Phone Number (only for new record) */}
               {!isOpenUpdateRecod && (
                 <CustomInput
                   name="phoneNumber"
                   type="text"
-                  label="Phone Number"
+                  label="Customer phone number"
+                  placeholder="03XX XXXXXXX"
                 />
               )}
 
-              {/* Commission */}
-              <CustomInput name="commission" type="number" label="Commission" />
-
               {/* Submit / Update */}
-              <div className="mt-8">
+              <div className="mt-6 border-t border-slate-100 pt-5">
                 <CustomButton
                   type="submit"
-                  title={isOpenUpdateRecod ? "Update" : "Submit"}
+                  title={isOpenUpdateRecod ? "Save changes" : "Add to bill"}
                 />
               </div>
             </Form>

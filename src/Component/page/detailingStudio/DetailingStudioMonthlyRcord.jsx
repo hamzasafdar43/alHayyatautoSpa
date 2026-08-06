@@ -66,9 +66,9 @@ function DetailingStudioMonthlyRecord({ allCarWashBills = [] }) {
   ];
 
   return (
-    <div className="w-[90%]">
+    <section className="w-full">
       {/* ===== Header ===== */}
-      <h1 className="mb-2 font-[500] text-lg">Detailing Bill Record</h1>
+      <div className="mb-5 flex items-end justify-between"><div><p className="text-xs font-bold uppercase tracking-wider text-blue-600">Monthly overview</p><h1 className="text-xl font-bold text-slate-800">Detailing bill records</h1><p className="text-sm text-slate-500">Manage this month’s detailing services and payouts.</p></div><span className="rounded-full bg-blue-50 px-3 py-1 text-sm font-bold text-blue-700">{rows.length} records</span></div>
 
       {/* ===== Records Table ===== */}
       <CustomTable
@@ -81,13 +81,9 @@ function DetailingStudioMonthlyRecord({ allCarWashBills = [] }) {
       {/* ===== Update Modal ===== */}
       {isOpenUpdateRecord && (
         <div className="fixed inset-0 bg-[rgba(0,0,0,0.7)] flex items-center justify-center z-50">
-          <div className="lg:w-[40%] sm:w-[50%] w-[90%] px-4 py-11 border-2 rounded-[10px] border-[#262626] bg-white">
+          <div className="max-h-[90vh] w-[92%] overflow-y-auto rounded-2xl bg-white p-4 shadow-2xl sm:w-[580px]">
             <div className="flex justify-end mb-2">
-              <IoCloseSharp
-                size={22}
-                className="cursor-pointer"
-                onClick={() => setIsOpenUpdateRecord(false)}
-              />
+              <button type="button" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100" onClick={() => setIsOpenUpdateRecord(false)}><IoCloseSharp size={22} /></button>
             </div>
 
             <CarWashBill
@@ -102,27 +98,25 @@ function DetailingStudioMonthlyRecord({ allCarWashBills = [] }) {
       {/* ===== Delete Confirmation Modal ===== */}
       {isOpenDeleteRecord && (
         <div className="fixed inset-0 bg-[rgba(0,0,0,0.7)] flex items-center justify-center z-50">
-          <div className="lg:w-[30%] sm:w-[40%] w-[90%] px-4 py-6 border-2 rounded-[10px] border-[#262626] bg-white">
-            <h1 className="text-center text-md mt-4">
+          <div className="w-[92%] rounded-2xl bg-white px-6 py-7 shadow-2xl sm:w-[420px]">
+            <h1 className="text-center text-lg font-bold text-slate-800">
               Are you sure you want to delete this record?
             </h1>
 
             <div className="flex gap-8 my-8 justify-center">
-              <CustomButton
-                title="Delete"
-                className="!bg-[#D17C16] !text-[18px] !w-[130px] !h-[50px]"
+              <CustomButton title="Delete" className="!h-11 !w-[130px] !bg-red-600"
                 onClick={handleConfirmDelete}
               />
               <CustomButton
                 title="Cancel"
-                className="!text-[18px] !w-[130px] !h-[50px]"
+                className="!h-11 !w-[130px]"
                 onClick={() => setIsOpenDeleteRecord(false)}
               />
             </div>
           </div>
         </div>
       )}
-    </div>
+    </section>
   );
 }
 
