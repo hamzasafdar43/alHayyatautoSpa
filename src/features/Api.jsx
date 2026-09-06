@@ -99,6 +99,23 @@ export const carWashBillApi = createApi({
         method: "GET",
       }),
     }),
+
+     deleteDetailingBill: builder.mutation({
+      query: (id) => ({
+        url: `detailing/delete/${id}`,
+        method: "DELETE",
+      }),
+    }),
+
+    updateDetailingBill: builder.mutation({
+      query: ({ id, ...body }) => ({
+        url: `detailing/update/${id}`,
+        method: "PUT",
+        body,
+      }),
+    }),
+
+
     // ====================================================================================
     // 🟨 🛢️ OIL SHOP (PRODUCTS & SALES)
     // ====================================================================================
