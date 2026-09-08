@@ -1,10 +1,10 @@
 import React, { useState } from "react";
 import { IoCloseSharp } from "react-icons/io5";
-import { useDeleteBillMutation } from "../../../features/Api";
+import { useDeleteDetailingBillMutation } from "../../../features/Api";
 import CustomTable from "../../common/CustomTable";
 import CustomButton from "../../common/CustomButton";
 import { showToast } from "../../common/CustomToast";
-import CarWashBill from "./BillForm";
+import DetailingBillForm from "./BillForm";
 
 
 function DetailingStudioMonthlyRecord({ allCarWashBills = [] }) {
@@ -12,7 +12,7 @@ function DetailingStudioMonthlyRecord({ allCarWashBills = [] }) {
   const [isOpenUpdateRecord, setIsOpenUpdateRecord] = useState(false);
   const [selectedRecord, setSelectedRecord] = useState(null);
 
-  const [deleteBill] = useDeleteBillMutation();
+  const [deleteDetailingBill] = useDeleteDetailingBillMutation();
 
   // 🟨 Prepare table rows
   const rows = allCarWashBills.map((bill, index) => ({
@@ -22,6 +22,7 @@ function DetailingStudioMonthlyRecord({ allCarWashBills = [] }) {
       timeZone: "Asia/Karachi",
     }),
     CarName: bill.carNameDetailing,
+    Polish: bill.polish,
     CarWasher: bill.detailingMaster,
     Price: bill.detailingBill,
     Commission: bill.commission || 0,
@@ -42,11 +43,9 @@ function DetailingStudioMonthlyRecord({ allCarWashBills = [] }) {
   // 🟨 Confirm delete action
   const handleConfirmDelete = async () => {
     try {
-      const response = await deleteBill(selectedRecord.Id).unwrap();
-      if (response?.message === "Bill deleted successfully") {
-        showToast(response.message, "success");
-        setTimeout(() => setIsOpenDeleteRecord(false), 800);
-      }
+      const response = await deleteDetailingBill(selectedRecord.Id).unwrap();
+      showToast(response?.message || "Detailing record deleted successfully", "success");
+      setIsOpenDeleteRecord(false);
     } catch (error) {
       const errorMsg = error?.data?.message || "Failed to delete record!";
       showToast(errorMsg, "error");
@@ -86,7 +85,7 @@ function DetailingStudioMonthlyRecord({ allCarWashBills = [] }) {
               <button type="button" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100" onClick={() => setIsOpenUpdateRecord(false)}><IoCloseSharp size={22} /></button>
             </div>
 
-            <CarWashBill
+            <DetailingBillForm
               isOpenUpdateRecod={isOpenUpdateRecord}
               record={selectedRecord}
               setIsOpenUpdateRecod={setIsOpenUpdateRecord}

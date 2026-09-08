@@ -2,17 +2,25 @@ import React, { useEffect } from "react";
 import { Formik, Form } from "formik";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchUsers } from "../../../features/createSlice";
-import { useGetAllEmployeesQuery } from "../../../features/Api";
+import { useGetAllEmployeesQuery, useUpdateDetailingBillMutation } from "../../../features/Api";
 import CustomInput from "../../common/CustomInput";
 import CustomButton from "../../common/CustomButton";
 import CustomSelect from "../../common/CustomSelect";
+import { showToast } from "../../common/CustomToast";
 
-function BillForm({ setCarWashBill, setSelectBillForm }) {
+function BillForm({
+  isOpenUpdateRecod,
+  record,
+  setIsOpenUpdateRecod,
+  setCarWashBill,
+  setSelectBillForm,
+}) {
   const dispatch = useDispatch();
   const { users } = useSelector((state) => state.user);
 
   //🟨 Fetch all detailing employees from API
   const { data: allEmployees = [] } = useGetAllEmployeesQuery();
+  const [updateDetailingBill] = useUpdateDetailingBillMutation();
 
   //🟨 Fetch users once when the component mounts
   useEffect(() => {
@@ -20,19 +28,37 @@ function BillForm({ setCarWashBill, setSelectBillForm }) {
   }, [dispatch]);
 
   //🟨 Initial form values
-  const initialValues = {
-    category: "",
-    carNameDetailing: "",
-    polish: "",
-    detailingMaster: "",
-    detailingBill: "",
-    commission: "",
-  };
+  const initialValues = isOpenUpdateRecod
+    ? {
+        carNameDetailing: record?.CarName || "",
+        polish: record?.Polish || "",
+        detailingMaster: record?.CarWasher || "",
+        detailingBill: record?.Price || "",
+        commission: record?.Commission || "",
+      }
+    : {
+        category: "",
+        carNameDetailing: "",
+        polish: "",
+        detailingMaster: "",
+        detailingBill: "",
+        commission: "",
+      };
 
   //🟨 Add new bill and close form on submit
   const handleSubmit = (values) => {
     setCarWashBill((prev) => [...prev, values]);
     setSelectBillForm("");
+  };
+
+  const handleUpdateBill = async (values) => {
+    try {
+      const response = await updateDetailingBill({ id: record.Id, ...values }).unwrap();
+      showToast(response?.message || "Detailing record updated successfully", "success");
+      setIsOpenUpdateRecod(false);
+    } catch (error) {
+      showToast(error?.data?.message || "Failed to update detailing record", "error");
+    }
   };
 
   //🟨 Dropdown options for Detailing Master (employees)
@@ -51,20 +77,20 @@ function BillForm({ setCarWashBill, setSelectBillForm }) {
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-1">
       {/* Title */}
-      <div className="mb-6 border-b border-slate-100 px-4 pb-5 pt-3"><p className="text-xs font-bold uppercase tracking-wider text-blue-600">Detailing billing</p><h1 className="mt-1 text-xl font-bold text-slate-800">Add detailing record</h1><p className="mt-1 text-sm text-slate-500">Record the vehicle, selected service and staff commission.</p></div>
+      <div className="mb-6 border-b border-slate-100 px-4 pb-5 pt-3"><p className="text-xs font-bold uppercase tracking-wider text-blue-600">Detailing billing</p><h1 className="mt-1 text-xl font-bold text-slate-800">{isOpenUpdateRecod ? "Update detailing record" : "Add detailing record"}</h1><p className="mt-1 text-sm text-slate-500">Record the vehicle, selected service and staff commission.</p></div>
 
       {/* Formik wrapper for form state management */}
-      <Formik initialValues={initialValues} onSubmit={handleSubmit}>
+      <Formik enableReinitialize initialValues={initialValues} onSubmit={isOpenUpdateRecod ? handleUpdateBill : handleSubmit}>
         {({ setFieldValue, values }) => {
           // Set form category automatically
           useEffect(() => {
-            setFieldValue("category", "cardetailng");
+            if (!isOpenUpdateRecod) setFieldValue("category", "cardetailng");
           }, [setFieldValue]);
 
           return (
             <Form className="px-4 pb-4">
               {/* Hidden category field */}
-              <div className="hidden">
+              {!isOpenUpdateRecod && <div className="hidden">
                 <CustomInput
                   name="category"
                   type="text"
@@ -84,7 +110,7 @@ function BillForm({ setCarWashBill, setSelectBillForm }) {
                 option={detailingPolishOptions}
                 onChange={(e) => setFieldValue("polish", e.target.value)}
               />
-              </div>
+              </div>}
 
               {/* Detailing master select */}
               <div className="grid gap-x-4 md:grid-cols-2"><CustomSelect
@@ -100,7 +126,7 @@ function BillForm({ setCarWashBill, setSelectBillForm }) {
 
               {/* Submit button */}
               <div className="mt-6 border-t border-slate-100 pt-5">
-                <CustomButton type="submit" title="Add to bill" />
+                <CustomButton type="submit" title={isOpenUpdateRecod ? "Save changes" : "Add to bill"} />
               </div>
             </Form>
           );

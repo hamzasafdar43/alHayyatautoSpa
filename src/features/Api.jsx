@@ -2,7 +2,7 @@ import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
 export const carWashBillApi = createApi({
   reducerPath: "carWashApi",
-  tagTypes: ["CarWashBills"],
+  tagTypes: ["CarWashBills", "DetailingBills"],
 
   baseQuery: fetchBaseQuery({
     baseUrl: import.meta.env.VITE_BASE_URL,
@@ -27,7 +27,7 @@ export const carWashBillApi = createApi({
         body: { records: body },
         
       }),
-      invalidatesTags: ["CarWashBills"],
+      invalidatesTags: ["CarWashBills", "DetailingBills"],
     }),
 
     getAllBills: builder.query({
@@ -77,6 +77,7 @@ export const carWashBillApi = createApi({
     // ====================================================================================
     getAllBillsDetailing: builder.query({
       query: (filter) => `detailing/bills?filter=${filter}`,
+      providesTags: ["DetailingBills"],
     }),
 
     getDetailingBillByDate: builder.query({
@@ -84,6 +85,7 @@ export const carWashBillApi = createApi({
         startDate
           ? `detailing/bills-by-date?date=${new Date(startDate).toISOString()}`
           : "detailing/bills-by-date",
+      providesTags: ["DetailingBills"],
     }),
 
     updateCommissionStatusDetailing: builder.mutation({
@@ -105,6 +107,7 @@ export const carWashBillApi = createApi({
         url: `detailing/delete/${id}`,
         method: "DELETE",
       }),
+      invalidatesTags: ["DetailingBills"],
     }),
 
     updateDetailingBill: builder.mutation({
@@ -113,6 +116,7 @@ export const carWashBillApi = createApi({
         method: "PUT",
         body,
       }),
+      invalidatesTags: ["DetailingBills"],
     }),
 
 
@@ -355,6 +359,8 @@ export const {
   useGetDetailingBillByDateQuery,
   useUpdateCommissionStatusDetailingMutation,
   useGetdetailingByMonthlyQuery,
+  useDeleteDetailingBillMutation,
+  useUpdateDetailingBillMutation,
 
   //🟨 Oil Shop
   useAddOilShopProductMutation,
