@@ -1,139 +1,133 @@
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { AiFillDelete } from "react-icons/ai";
 import { FaEdit } from "react-icons/fa";
 
-function CustomTable({ rows, columns, onClick, onClickDelete, updateCommissionStatus, selectedAll }) {
-  const rowsPerPage = 5; // Define how many rows per page you want
+function CustomTable({
+  rows = [],
+  columns = [],
+  onClick,
+  onClickDelete,
+  updateCommissionStatus,
+}) {
+  const rowsPerPage = 5;
   const [currentPage, setCurrentPage] = useState(1);
+  const totalPages = Math.max(1, Math.ceil(rows.length / rowsPerPage));
 
-  // Calculate the rows to display on the current page
-  const indexOfLastRow = currentPage * rowsPerPage;
-  const indexOfFirstRow = indexOfLastRow - rowsPerPage;
-  const currentRows = rows.slice(indexOfFirstRow, indexOfLastRow);
+  useEffect(() => {
+    if (currentPage > totalPages) setCurrentPage(totalPages);
+  }, [currentPage, totalPages]);
 
-  // Next page handler
-  const nextHandler = () => {
-    if (currentPage < Math.ceil(rows.length / rowsPerPage)) {
-      setCurrentPage((prevPage) => prevPage + 1);
-    }
-  };
+  const currentRows = useMemo(() => {
+    const firstRow = (currentPage - 1) * rowsPerPage;
+    return rows.slice(firstRow, firstRow + rowsPerPage);
+  }, [currentPage, rows]);
 
-  // Previous page handler
-  const prevHandler = () => {
-    if (currentPage > 1) {
-      setCurrentPage((prevPage) => prevPage - 1);
-    }
-  };
+  const firstRecord = rows.length ? (currentPage - 1) * rowsPerPage + 1 : 0;
+  const lastRecord = Math.min(currentPage * rowsPerPage, rows.length);
 
   return (
-    <div className="w-full">
-      {/* Wrapping table with scrollable container for smaller screens */}
+    <section className="w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
       <div className="overflow-x-auto">
-        <table className="w-full table-auto border-collapse">
-          <thead>
+        <table className="min-w-full text-left text-sm">
+          <thead className="border-b border-slate-200 bg-slate-50">
             <tr>
-              {columns.map((column, index) => (
+              {columns.map((column) => (
                 <th
-                  key={index}
-                  className=" border-b-[1px]  bg-gray-100 border-b-gray-300 px-4 py-5 text-gray-600  text-sm text-center"
+                  key={column}
+                  scope="col"
+                  className="whitespace-nowrap px-5 py-4 text-xs font-bold uppercase tracking-wider text-slate-500"
                 >
-                  {column}
+                  {column.replace(/_/g, " ")}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody>
-            {currentRows.map((row, rowIndex) => (
-              <tr key={rowIndex}>
-                {columns.map((column, colIndex) => (
-                  <td
-                    key={colIndex}
-                    className={` px-4 text-center border-b-[1px] border-b-gray-300 py-2 text-gray-600 text-sm font-[500] ${rowIndex % 2 === 0 ? "bg-white" : "bg-white"
-                      }`}
-                  >
-                    {column === "Actions" ? (
-                      <>
-
-                        <div className="flex items-center h-20 gap-2 mx-auto justify-center w-[50px]">
-                          <div
-                            className=" flex text-red-600 text-sm rounded-[5px]  cursor-pointer"
-                            onClick={() => onClickDelete(row)}
-                          >
-                            <AiFillDelete size={20} />
-
-                          </div>
-                          <div
-                            className="text-[#2563ea]  flex gap-1 items-center justify-center p-1 rounded-[5px]  cursor-pointer"
-                            onClick={() => onClick(row)}
-                          >
-                            <FaEdit size={20} />
-
-                          </div>
-                        </div>
-                      </>
-                    ) : column === "Product_Image" ? (
-                      <>
-
-
-                        <div className="w-[50px] h-[50px] mx-auto">
-                          <img
-                            src={row?.Product_Image}
-                            alt="product"
-                            className="w-full h-full object-cover rounded"
-                            onError={(e) => (e.target.src = "/fallback.jpg")}
-                          />
-                        </div>
-                      </>
-                    ) : column === "Product_Quantity" ? (
-                      row.Product_Quantity < 2 ? (
-
-                        <div className="text-red-600  text-sm">
-                          Stock running low –  ({row[column]})  available Item
-                        </div>
-
-                      ) : (
-                        row[column]
-                      )
-                    ) : column === "Id" ? (
-                      `00${row[column]?.toString().slice(0, 8)}`
-                    ) : column === "Status" ? (
-
-                      <div
-                        className={`text-white !text-[12px] p-2 rounded-[5px] cursor-pointer ${row[column] === "Paid" ? "bg-green-600" : "bg-[#2563ea]"
-                          }`}
-                        onClick={() => updateCommissionStatus(row)}
-                      >
-                        {row[column]}
-                      </div>
-                    ) :
-                      (
-                        row[column]
-                      )}
-                  </td>
-                ))}
+          <tbody className="divide-y divide-slate-100">
+            {currentRows.length ? (
+              currentRows.map((row, rowIndex) => (
+                <tr key={row.Id || row._id || rowIndex} className="transition-colors hover:bg-slate-50/80">
+                  {columns.map((column) => (
+                    <td key={column} className="whitespace-nowrap px-5 py-4 font-medium text-slate-600">
+                      <CellValue
+                        column={column}
+                        row={row}
+                        onEdit={onClick}
+                        onDelete={onClickDelete}
+                        onStatusChange={updateCommissionStatus}
+                      />
+                    </td>
+                  ))}
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan={columns.length || 1} className="px-5 py-12 text-center">
+                  <p className="font-semibold text-slate-700">No records found</p>
+                  <p className="mt-1 text-sm text-slate-500">New records will appear here when they are added.</p>
+                </td>
               </tr>
-            ))}
+            )}
           </tbody>
         </table>
       </div>
 
-      {/* Pagination buttons */}
-      <div className="flex gap-5 my-8 justify-center md:justify-start">
-        <button
-          className="border-[2px] px-5 py-1 rounded-[8px] cursor-pointer hover:bg-[#262626] hover:text-white font-[500] border-[#262626]"
-          onClick={prevHandler}
-        >
-          Prev
-        </button>
-        <button
-          className="border-[2px] px-5 py-1 rounded-[8px] cursor-pointer hover:bg-[#262626] hover:text-white font-[500] border-[#262626]"
-          onClick={nextHandler}
-        >
-          Next
-        </button>
-      </div>
-    </div>
+      <footer className="flex flex-col gap-3 border-t border-slate-100 bg-slate-50/60 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-slate-500">
+          Showing <span className="font-semibold text-slate-700">{firstRecord}-{lastRecord}</span> of {" "}
+          <span className="font-semibold text-slate-700">{rows.length}</span> records
+        </p>
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            disabled={currentPage === 1}
+            onClick={() => setCurrentPage((page) => page - 1)}
+            className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-600 transition hover:border-slate-400 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-45"
+          >
+            Previous
+          </button>
+          <span className="text-sm font-semibold text-slate-600">Page {currentPage} of {totalPages}</span>
+          <button
+            type="button"
+            disabled={currentPage === totalPages}
+            onClick={() => setCurrentPage((page) => page + 1)}
+            className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-600 transition hover:border-slate-400 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-45"
+          >
+            Next
+          </button>
+        </div>
+      </footer>
+    </section>
   );
+}
+
+function CellValue({ column, row, onEdit, onDelete, onStatusChange }) {
+  if (column === "Actions") {
+    return (
+      <div className="flex items-center gap-2">
+        {onEdit && <button type="button" onClick={() => onEdit(row)} title="Edit record" className="rounded-lg bg-blue-50 p-2 text-blue-600 transition hover:bg-blue-100"><FaEdit /></button>}
+        {onDelete && <button type="button" onClick={() => onDelete(row)} title="Delete record" className="rounded-lg bg-red-50 p-2 text-red-600 transition hover:bg-red-100"><AiFillDelete /></button>}
+        {!onEdit && !onDelete && <span className="text-slate-400">—</span>}
+      </div>
+    );
+  }
+
+  if (column === "Product_Image") {
+    return row?.Product_Image ? <img src={row.Product_Image} alt="Product" className="h-11 w-11 rounded-lg border border-slate-200 object-cover" onError={(event) => { event.currentTarget.style.display = "none"; }} /> : <span className="text-slate-400">No image</span>;
+  }
+
+  if (column === "Product_Quantity") {
+    const quantity = Number(row[column]) || 0;
+    return <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${quantity < 2 ? "bg-red-50 text-red-600" : quantity < 6 ? "bg-amber-50 text-amber-700" : "bg-emerald-50 text-emerald-700"}`}>{quantity < 2 ? `Low stock: ${quantity}` : `${quantity} in stock`}</span>;
+  }
+
+  if (column === "Id") return `#${String(row[column] || "").slice(0, 8).toUpperCase()}`;
+
+  if (column === "Status") {
+    const paid = row[column] === "Paid";
+    return <button type="button" disabled={!onStatusChange} onClick={() => onStatusChange?.(row)} className={`rounded-full px-3 py-1 text-xs font-bold ${paid ? "bg-emerald-50 text-emerald-700" : "bg-blue-50 text-blue-700"} ${onStatusChange ? "cursor-pointer" : "cursor-default"}`}>{row[column] || "Pending"}</button>;
+  }
+
+  return row[column] ?? "—";
 }
 
 export default CustomTable;

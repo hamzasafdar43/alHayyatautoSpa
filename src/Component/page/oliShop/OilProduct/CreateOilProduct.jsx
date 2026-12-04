@@ -6,139 +6,16 @@ import CustomInput from "../../../common/CustomInput";
 import CustomButton from "../../../common/CustomButton";
 import { useAddOilShopProductMutation, useGetAllOilShopProductsQuery, useUpdateOilShopProductMutation } from "../../../../features/Api";
 
-
 function CreateOilProduct({ setIsOpen, selectedRecord }) {
   const [previewImage, setPreviewImage] = useState(null);
-
-  // ✅ API Hooks
   const [addOilProduct] = useAddOilShopProductMutation();
   const [updateOilProduct] = useUpdateOilShopProductMutation();
   const { refetch } = useGetAllOilShopProductsQuery();
-
-  // ✅ When editing, prefill image preview
-  useEffect(() => {
-    if (selectedRecord?.Product_Image) {
-      setPreviewImage(selectedRecord.Product_Image);
-    }
-  }, [selectedRecord]);
-
-  // ✅ Initial form values
-  const initialValuesForm = {
-    productName: selectedRecord?.Product_Name || "",
-    image: selectedRecord?.Product_Image || "",
-    price: selectedRecord?.Price || "",
-    cost: selectedRecord?.Cost || "",
-    quantity: selectedRecord?.Product_Quantity || "",
-  };
-
-  // ✅ Add new oil product
-  const handleAddProduct = async (values) => {
-    const formData = new FormData();
-    formData.append("productName", values.productName);
-    formData.append("image", values.image);
-    formData.append("price", values.price);
-    formData.append("cost", values.cost);
-    formData.append("quantity", values.quantity);
-
-    try {
-      const response = await addOilProduct(formData).unwrap();
-      if (response?.message === "Product added successfully.") {
-        showToast(response?.message, "success");
-        await refetch();
-        setTimeout(() => setIsOpen(false), 1500);
-      }
-    } catch (error) {
-      const errorMessage = error?.data?.message || "Failed to add product!";
-      showToast(errorMessage, "error");
-    }
-  };
-
-  // ✅ Update oil product
-  const handleUpdateProduct = async (values) => {
-    try {
-      if (!selectedRecord?.Id) {
-        showToast("Invalid record selected for update", "error");
-        return;
-      }
-
-      const formData = new FormData();
-      formData.append("productName", values.productName);
-      formData.append("price", values.price);
-      formData.append("cost", values.cost);
-      formData.append("quantity", values.quantity);
-
-      // Only append new image if user selected one
-      if (values.image && typeof values.image !== "string") {
-        formData.append("image", values.image);
-      }
-
-      const response = await updateOilProduct({
-        id: selectedRecord.Id,
-        data: formData,
-      }).unwrap();
-
-      showToast(response?.message || "Oil product updated successfully!", "success");
-      await refetch();
-      setTimeout(() => setIsOpen(false), 1500);
-    } catch (error) {
-      const errorMessage = error?.data?.message || "Failed to update product!";
-      showToast(errorMessage, "error");
-    }
-  };
-
-  return (
-    <div>
-      <h1 className="text-[#262626] font-[700] text-2xl mx-auto w-full flex justify-center mb-4">
-        {selectedRecord ? "Update Oil Product" : "Add Oil Product"}
-      </h1>
-
-      <Formik
-        initialValues={initialValuesForm}
-        onSubmit={selectedRecord ? handleUpdateProduct : handleAddProduct}
-        validationSchema={addProductValidationSchema}
-      >
-        {({ setFieldValue }) => (
-          <Form>
-            <CustomInput name="productName" type="text" label="Product Name" />
-
-            {previewImage && (
-              <div className="mb-4">
-                <img
-                  src={previewImage}
-                  alt="Preview"
-                  className="w-32 h-32 object-cover border rounded"
-                />
-              </div>
-            )}
-
-            <CustomInput
-              name="image"
-              type="file"
-              label="Product Image"
-              onChange={(event) => {
-                const file = event.currentTarget.files[0];
-                if (file) {
-                  setFieldValue("image", file);
-                  setPreviewImage(URL.createObjectURL(file));
-                }
-              }}
-            />
-
-            <CustomInput name="price" type="number" label="Price" />
-            <CustomInput name="cost" type="number" label="Cost" />
-            <CustomInput name="quantity" type="number" label="Quantity" />
-
-            <div className="mt-8 w-full">
-              <CustomButton
-                type="submit"
-                title={selectedRecord ? "UPDATE" : "ADD"}
-              />
-            </div>
-          </Form>
-        )}
-      </Formik>
-    </div>
-  );
+  useEffect(() => { setPreviewImage(selectedRecord?.Product_Image || null); }, [selectedRecord]);
+  const initialValues = { productName: selectedRecord?.Product_Name || "", image: selectedRecord?.Product_Image || "", price: selectedRecord?.Price || "", cost: selectedRecord?.Cost || "", quantity: selectedRecord?.Product_Quantity || "" };
+  const addProduct = async (values) => { const formData = new FormData(); Object.entries(values).forEach(([key, value]) => formData.append(key, value)); try { const response = await addOilProduct(formData).unwrap(); showToast(response?.message || "Product added successfully!", "success"); await refetch(); setIsOpen(false); } catch (error) { showToast(error?.data?.message || "Failed to add product!", "error"); } };
+  const updateProduct = async (values) => { if (!selectedRecord?.Id) return showToast("Invalid record selected for update", "error"); const formData = new FormData(); ["productName", "price", "cost", "quantity"].forEach((key) => formData.append(key, values[key])); if (values.image && typeof values.image !== "string") formData.append("image", values.image); try { const response = await updateOilProduct({ id: selectedRecord.Id, data: formData }).unwrap(); showToast(response?.message || "Oil product updated successfully!", "success"); await refetch(); setIsOpen(false); } catch (error) { showToast(error?.data?.message || "Failed to update product!", "error"); } };
+  return <div className="rounded-2xl border border-slate-200 bg-white p-1"><div className="mb-6 border-b border-slate-100 px-4 pb-5 pt-3"><p className="text-xs font-bold uppercase tracking-wider text-blue-600">Inventory item</p><h1 className="mt-1 text-xl font-bold text-slate-800">{selectedRecord ? "Update oil product" : "Add oil product"}</h1><p className="mt-1 text-sm text-slate-500">Set product identity, pricing and available stock.</p></div><Formik initialValues={initialValues} onSubmit={selectedRecord ? updateProduct : addProduct} validationSchema={addProductValidationSchema}>{({ setFieldValue }) => <Form className="px-4 pb-4"><div className="grid gap-x-4 md:grid-cols-2"><CustomInput name="productName" type="text" label="Product name" placeholder="e.g. Engine oil 5W-30" /><div>{previewImage && <img src={previewImage} alt="Product preview" className="mb-4 h-24 w-24 rounded-xl border border-slate-200 object-cover" />}<CustomInput name="image" type="file" label="Product image" onChange={(event) => { const file = event.currentTarget.files[0]; if (file) { setFieldValue("image", file); setPreviewImage(URL.createObjectURL(file)); } }} /></div><CustomInput name="price" type="number" label="Selling price (PKR)" placeholder="0" /><CustomInput name="cost" type="number" label="Purchase cost (PKR)" placeholder="0" /><CustomInput name="quantity" type="number" label="Opening quantity" placeholder="0" /></div><div className="mt-6 border-t border-slate-100 pt-5"><CustomButton type="submit" title={selectedRecord ? "Save changes" : "Add product"} /></div></Form>}</Formik></div>;
 }
 
 export default CreateOilProduct;

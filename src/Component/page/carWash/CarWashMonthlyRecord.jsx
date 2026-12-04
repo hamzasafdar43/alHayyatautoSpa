@@ -76,10 +76,11 @@ function CarWashMonthlyRecord({ allCarWashBills }) {
   };
 
   return (
-    <div className="w-[90%]">
+    <section className="w-full">
       {/* Heading */}
-      <div>
-        <h1 className="mb-2 font-[500] text-lg">Car Wash Bill Record...</h1>
+      <div className="mb-5 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+        <div><p className="text-xs font-bold uppercase tracking-wider text-blue-600">Monthly overview</p><h1 className="text-xl font-bold text-slate-800">Car wash bill records</h1><p className="text-sm text-slate-500">Manage this month’s completed wash bills.</p></div>
+        <span className="rounded-full bg-blue-50 px-3 py-1 text-sm font-bold text-blue-700">{rows.length} records</span>
       </div>
 
       {/* Table */}
@@ -95,9 +96,9 @@ function CarWashMonthlyRecord({ allCarWashBills }) {
       {/* Update Record Popup */}
       {isOpenUpdateRecod && (
         <div className="fixed h-[100vh] w-full top-0 left-0 bg-[rgba(0,0,0,0.7)] flex items-center justify-center z-50">
-          <div className="lg:w-[40%] sm:w-[50%] w-[90%] px-4 py-11 h-auto border-2 rounded-[10px] border-[#262626] bg-white">
-            <div className="flex justify-end m-2">
-              <IoCloseSharp size={20} onClick={updateRecordCloseHandler} />
+          <div className="max-h-[90vh] w-[92%] overflow-y-auto rounded-2xl bg-white p-4 shadow-2xl sm:w-[580px]">
+            <div className="flex justify-end">
+              <button type="button" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100" onClick={updateRecordCloseHandler}><IoCloseSharp size={20} /></button>
             </div>
             <div>
               <CarWashBill
@@ -122,7 +123,7 @@ function CarWashMonthlyRecord({ allCarWashBills }) {
           onConfirm={confirmDeleteHandler}
         />
       )}
-    </div>
+    </section>
   );
 }
 

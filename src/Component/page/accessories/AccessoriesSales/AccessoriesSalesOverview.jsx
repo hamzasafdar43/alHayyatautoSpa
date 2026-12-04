@@ -33,7 +33,7 @@ function AccessoriesSalesOverview() {
     );
 
     const totalCost = monthlySalesData.reduce(
-      (sum, s) => sum + (parseFloat(s.productId?.cost) || 0),
+      (sum, s) => sum + (parseFloat(s.productId?.cost) || 0) * (parseFloat(s.quantitySold) || 1),
       0
     );
 
@@ -62,7 +62,7 @@ function AccessoriesSalesOverview() {
     );
 
     const todaySaleCost = dailySalesData.reduce(
-      (sum, s) => sum + (parseFloat(s.productId?.cost) || 0),
+      (sum, s) => sum + (parseFloat(s.productId?.cost) || 0) * (parseFloat(s.quantitySold) || 1),
       0
     );
 
@@ -88,49 +88,42 @@ function AccessoriesSalesOverview() {
   ];
 
   return (
-    <div>
+    <main className="min-h-screen bg-slate-50 px-4 pb-14 pt-6 sm:px-6 lg:px-8"><div className="mx-auto max-w-7xl">
       {/* Header */}
-      <div className="h-[80px] w-full bg-white mt-[70px] mb-8 flex items-center justify-between px-8">
-        <h1 className="text-lg font-medium">Accessories Sales Record</h1>
-        <div className="border border-[#262626] p-1 sm:block hidden w-[300px] font-medium rounded-[8px]">
+      <header className="mb-6 rounded-2xl bg-gradient-to-r from-slate-900 to-slate-700 px-6 py-7 text-white shadow-lg sm:flex sm:items-center sm:justify-between"><div><p className="text-sm font-medium text-slate-300">Sales & inventory</p><h1 className="mt-1 text-2xl font-bold">Accessories sales</h1><p className="mt-2 text-sm text-slate-300">Track today’s sales, monthly revenue and product margin.</p></div>
+        <div className="mt-5 rounded-xl bg-white/10 p-1 sm:mt-0 sm:block sm:w-72">
           <input
             type="text"
-            placeholder="Search"
-            className="ml-2 outline-none w-full"
+            placeholder="Search sales"
+            className="w-full bg-transparent px-3 py-2 text-sm text-white outline-none placeholder:text-slate-300"
           />
         </div>
-      </div>
+      </header>
 
       {/* Summary Cards */}
-      <div className="w-[90%] mx-auto">
-        <div className="flex flex-wrap justify-center lg:justify-between">
+      <div className="grid gap-4 md:grid-cols-2">
           {summaryCards.map((card) => (
-            <div
+            <button type="button"
               key={card.key}
-              className={`bg-white lg:w-[550px] md:w-[320px] w-[90%] md:mt-2 mt-5 md:mx-8 lg:mx-0 h-[100px] rounded-[10px] flex items-center justify-center gap-8 cursor-pointer transition-transform hover:scale-105 ${
-                activeView === card.key ? "border-2 border-blue-500" : ""
+              className={`flex items-center gap-4 rounded-2xl border bg-white p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${
+                activeView === card.key ? "border-blue-500 ring-2 ring-blue-100" : "border-slate-200"
               }`}
               onClick={() => setActiveView(card.key)}
             >
-              <div>{card.icon}</div>
-              <div>
-                <div className="text-gray-700 font-medium">{card.title}</div>
-                <div className="font-semibold text-2xl">{card.value}</div>
-              </div>
-            </div>
+              <div className="rounded-xl bg-slate-50 p-3">{card.icon}</div><div><div className="text-sm font-medium text-slate-500">{card.title}</div><div className="mt-1 text-2xl font-bold text-slate-800">{card.value}</div><div className="mt-1 text-xs font-semibold text-emerald-600">Profit: PKR {(card.key === "monthly" ? monthlyProfit : todayProfit).toLocaleString()}</div></div>
+            </button>
           ))}
         </div>
-      </div>
 
       {/* Active Record Section */}
-      <div className="bg-white rounded-[10px] mt-8 pt-4 mb-20 flex items-center justify-center h-auto w-[90%] mx-auto">
+      <div className="mt-6">
         {activeView === "monthly" ? (
           <AccessoriesMonthlySales monthlySales={monthlySales} />
         ) : activeView === "today" ? (
           <AccessoriesTodaySales dailySales={dailySales} />
         ) : null}
       </div>
-    </div>
+    </div></main>
   );
 }
 

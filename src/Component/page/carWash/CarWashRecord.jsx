@@ -108,43 +108,44 @@ function CarWashRecord() {
   };
 
   return (
-    <div>
+    <main className="min-h-screen bg-slate-50 px-4 pb-14 pt-6 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl">
       {/*  Header */}
-      <div className="h-[80px] w-full bg-white mt-[70px] mb-8 flex items-center justify-between px-8">
-        <h1 className="text-lg font-[500]">Car Wash Records</h1>
-        <div className="border-[1px] border-[#262626] p-1 sm:block hidden w-[300px] font-[500] rounded-[8px]">
+      <div className="mb-6 rounded-2xl bg-gradient-to-r from-slate-900 to-slate-700 px-6 py-7 text-white shadow-lg sm:flex sm:items-center sm:justify-between">
+        <div><p className="text-sm font-medium text-slate-300">Operations</p><h1 className="mt-1 text-2xl font-bold">Car wash records</h1><p className="mt-2 text-sm text-slate-300">Monitor sales, staff commission and daily wash activity.</p></div>
+        <div className="mt-5 rounded-xl bg-white/10 p-1 sm:mt-0 sm:block sm:w-72">
           <input
             type="text"
-            placeholder="Search"
-            className="ml-2 outline-none w-full"
+            placeholder="Search records"
+            className="w-full bg-transparent px-3 py-2 text-sm text-white outline-none placeholder:text-slate-300"
           />
         </div>
       </div>
 
       {/*  Sale Summary Cards */}
-      <div className="w-[90%] mx-auto">
-        <div className="flex lg:justify-between flex-wrap justify-center">
+      <div>
+        <div className="grid gap-4 md:grid-cols-3">
           {carWashSaleDetails.map((sale, idx) => (
-            <div
+            <button
+              type="button"
               key={idx}
-              className="bg-white lg:w-[350px] md:w-[320px] w-[90%] md:mt-2 mt-5 md:mx-8 lg:mx-0 h-[100px] cursor-pointer rounded-[10px] flex items-center justify-center gap-8"
+              className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md"
               onClick={sale.onClick}
             >
-              <div>{sale.icon}</div>
-              <div>
-                <div>{sale.heading}</div>
-                <div className="font-[600] text-2xl">{sale.value}</div>
+              <div className="rounded-xl bg-slate-50 p-3">{sale.icon}</div>
+              <div><div className="text-sm font-medium text-slate-500">{sale.heading}</div><div className="mt-1 text-2xl font-bold text-slate-800">{sale.value}</div>
               </div>
-            </div>
+            </button>
           ))}
         </div>
       </div>
 
       {/*  Active Record Section */}
-      <div className="bg-white rounded-[10px] mt-8 pt-4 mb-20 flex items-center justify-center h-auto w-[90%] mx-auto">
+      <div className="mt-6">
         {renderActiveRecord()}
       </div>
-    </div>
+      </div>
+    </main>
   );
 }
 
