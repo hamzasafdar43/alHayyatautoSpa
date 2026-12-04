@@ -1,4 +1,3 @@
-import React, { useEffect, useState } from "react";
 import {
   FiActivity,
   FiBarChart2,
@@ -11,15 +10,19 @@ import {
   FiLogOut,
   FiMenu,
   FiPackage,
+  FiPieChart,
   FiShoppingBag,
   FiUsers,
   FiX,
 } from "react-icons/fi";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+
 import { logout } from "../../features/createSlice";
 
 const navigation = [
+  { name: "Analytics", url: "/dashbord/analytics", icon: FiPieChart },
   { name: "Billing desk", url: "/dashbord/home", icon: FiGrid },
   { name: "Car wash records", url: "/dashbord/car-wash-record", icon: FiActivity },
   { name: "Detailing studio", url: "/dashbord/detailing-records", icon: FiLayers },

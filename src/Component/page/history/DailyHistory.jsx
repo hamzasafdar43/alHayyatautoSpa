@@ -1,9 +1,13 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
   useGetAccessoriesBillByDateQuery,
+  useGetAllAccessoriesItemsQuery,
+  useGetAllOilShopProductsQuery,
+  useGetAllSaleAccessoriesQuery,
   useGetCarWashBillByDateQuery,
   useGetDetailingBillByDateQuery,
   useGetExpensesByDateQuery,
+  useGetFilteredOilSalesQuery,
   useGetoilShopBillByDateQuery,
 } from "../../../features/Api";
 import {
@@ -30,12 +34,28 @@ const getTotals = (records, field) =>
     { amount: 0, commission: 0 }
   );
 
-const getProductCost = (records) =>
-  (Array.isArray(records) ? records : []).reduce(
-    (total, item) =>
-      total + (Number(item?.productId?.cost) || 0) * (Number(item?.quantitySold) || 1),
-    0
-  );
+const toAmount = (value) => Number(value) || 0;
+const pakistanDateKey = (date = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Karachi" }).format(date);
+
+const getProductCost = (records, products) => {
+  const productList = Array.isArray(products) ? products : [];
+  const costsByProductId = new Map(productList.map((product) => [String(product._id || product.id), toAmount(product.cost ?? product.purchaseCost ?? product.costPrice)]));
+  const costsByProductName = new Map(productList.map((product) => [String(product.productName || product.name).trim().toLowerCase(), toAmount(product.cost ?? product.purchaseCost ?? product.costPrice)]));
+
+  return (Array.isArray(records) ? records : []).reduce((total, item) => {
+    const saleProduct = item?.productId || item?.product || item?.productDetails || {};
+    const productId = saleProduct?._id || saleProduct?.id || saleProduct;
+    const productName = saleProduct?.productName || saleProduct?.name || item?.productName || item?.name;
+    const directCost = toAmount(
+      saleProduct?.cost ?? saleProduct?.purchaseCost ?? saleProduct?.costPrice ??
+      item?.cost ?? item?.purchaseCost ?? item?.costPrice ?? item?.productCost ?? item?.buyingPrice
+    );
+    const inventoryCost = costsByProductId.get(String(productId)) || costsByProductName.get(String(productName || "").trim().toLowerCase()) || 0;
+    const quantity = toAmount(item?.quantitySold ?? item?.quantity) || 1;
+
+    return total + (directCost || inventoryCost) * quantity;
+  }, 0);
+};
 
 function DailyHistory() {
   const [selectedDate, setSelectedDate] = useState("");
@@ -43,6 +63,10 @@ function DailyHistory() {
   const { data: carWash = [] } = useGetCarWashBillByDateQuery(selectedDate);
   const { data: oilShop = [] } = useGetoilShopBillByDateQuery(selectedDate);
   const { data: accessories = [] } = useGetAccessoriesBillByDateQuery(selectedDate);
+  const { data: todayOilSales = [] } = useGetFilteredOilSalesQuery("day");
+  const { data: todayAccessorySales = [] } = useGetAllSaleAccessoriesQuery("day");
+  const { data: oilProducts = [] } = useGetAllOilShopProductsQuery();
+  const { data: accessoryProducts = [] } = useGetAllAccessoriesItemsQuery();
   const { data: expenses = [] } = useGetExpensesByDateQuery(selectedDate);
 
   useEffect(() => {
@@ -50,13 +74,16 @@ function DailyHistory() {
   }, [selectedDate]);
 
   const report = useMemo(() => {
+    const isToday = selectedDate === pakistanDateKey();
+    const oilSales = isToday && todayOilSales.length ? todayOilSales : oilShop;
+    const accessorySales = isToday && todayAccessorySales.length ? todayAccessorySales : accessories;
     const carWashTotals = getTotals(carWash, "bill");
     const detailingTotals = getTotals(detailing, "detailingBill");
-    const oilTotals = getTotals(oilShop, "sellingPrice");
-    const accessoryTotals = getTotals(accessories, "sellingPrice");
+    const oilTotals = getTotals(oilSales, "sellingPrice");
+    const accessoryTotals = getTotals(accessorySales, "sellingPrice");
     const expenseTotals = getTotals(expenses, "amount");
-    const oilCost = getProductCost(oilShop);
-    const accessoryCost = getProductCost(accessories);
+    const oilCost = getProductCost(oilSales, oilProducts);
+    const accessoryCost = getProductCost(accessorySales, accessoryProducts);
     const totalSales = carWashTotals.amount + detailingTotals.amount + oilTotals.amount + accessoryTotals.amount;
     const deductions = carWashTotals.commission + detailingTotals.commission + oilCost + accessoryCost + expenseTotals.amount;
 
@@ -67,6 +94,13 @@ function DailyHistory() {
       expenseTotal: expenseTotals.amount,
       commissionTotal: carWashTotals.commission + detailingTotals.commission,
       stockCostTotal: oilCost + accessoryCost,
+      deductionDetails: [
+        { label: "Car wash commission", amount: carWashTotals.commission },
+        { label: "Detailing commission", amount: detailingTotals.commission },
+        { label: "Oil shop product cost", amount: oilCost },
+        { label: "Accessories product cost", amount: accessoryCost },
+        { label: "Daily expenses", amount: expenseTotals.amount },
+      ],
       cards: [
         { title: "Car Wash", amount: carWashTotals.amount, deduction: carWashTotals.commission, deductionLabel: "Commission", icon: FiTruck, tone: "blue" },
         { title: "Detailing", amount: detailingTotals.amount, deduction: detailingTotals.commission, deductionLabel: "Commission", icon: FiScissors, tone: "violet" },
@@ -74,7 +108,7 @@ function DailyHistory() {
         { title: "Accessories", amount: accessoryTotals.amount, deduction: accessoryCost, deductionLabel: "Stock cost", icon: FiPackage, tone: "cyan" },
       ],
     };
-  }, [accessories, carWash, detailing, expenses, oilShop]);
+  }, [accessories, accessoryProducts, carWash, detailing, expenses, oilProducts, oilShop, selectedDate, todayAccessorySales, todayOilSales]);
 
   const displayDate = selectedDate
     ? new Date(`${selectedDate}T00:00:00`).toLocaleDateString("en-PK", { day: "numeric", month: "long", year: "numeric" })
@@ -113,6 +147,8 @@ function DailyHistory() {
           profit={report.pureProfit}
         />
 
+        <DeductionDetails items={report.deductionDetails} />
+
         <ExpenseDetails title="Daily expense details" expenses={expenses} emptyText="No daily expenses recorded for this date." />
 
         <section className="rounded-2xl border border-emerald-100 bg-emerald-50 p-5 sm:flex sm:items-center sm:justify-between">
@@ -129,5 +165,24 @@ function DepartmentCard({ title, amount, deduction, deductionLabel, icon: Icon, 
 function CalculationBreakdown({ sales, commission, stockCost, expenseLabel, expenses, profit }) { return <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"><h2 className="font-bold text-slate-800">Profit calculation</h2><p className="mt-1 text-sm text-slate-500">Every amount used to calculate pure profit.</p><div className="mt-5 space-y-3 text-sm"><CalculationRow label="Gross sales" amount={sales} /><CalculationRow label="Less employee commission" amount={commission} negative /><CalculationRow label="Less inventory cost" amount={stockCost} negative /><CalculationRow label={expenseLabel} amount={expenses} negative /><CalculationRow label="Pure profit" amount={profit} strong /></div></section>; }
 function CalculationRow({ label, amount, negative, strong }) { return <div className={`flex items-center justify-between border-t border-slate-100 pt-3 ${strong ? "text-base font-bold text-emerald-700" : "text-slate-600"}`}><span>{label}</span><span>{negative ? "− " : ""}PKR {money(amount)}</span></div>; }
 function ExpenseDetails({ title, expenses, emptyText }) { return <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"><div className="border-b border-slate-100 px-6 py-5"><h2 className="font-bold text-slate-800">{title}</h2><p className="mt-1 text-sm text-slate-500">Check every expense included in this report.</p></div>{expenses.length ? <div className="overflow-x-auto"><table className="min-w-full text-left text-sm"><thead className="bg-slate-50 text-xs uppercase tracking-wider text-slate-500"><tr><th className="px-6 py-3">Category</th><th className="px-6 py-3">Description</th><th className="px-6 py-3">Date</th><th className="px-6 py-3 text-right">Amount</th></tr></thead><tbody className="divide-y divide-slate-100">{expenses.map((expense, index) => <tr key={expense._id || index}><td className="px-6 py-4 font-medium text-slate-700">{expense.category?.replace(/_/g, " ") || "Expense"}</td><td className="px-6 py-4 text-slate-500">{expense.description || "—"}</td><td className="px-6 py-4 text-slate-500">{expense.date ? new Date(expense.date).toLocaleDateString("en-GB") : "—"}</td><td className="px-6 py-4 text-right font-semibold text-slate-800">PKR {money(expense.amount)}</td></tr>)}</tbody></table></div> : <p className="px-6 py-8 text-center text-sm text-slate-500">{emptyText}</p>}</section>; }
+
+function DeductionDetails({ items }) {
+  return (
+    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="border-b border-slate-100 px-6 py-5">
+        <h2 className="font-bold text-slate-800">Deduction details</h2>
+        <p className="mt-1 text-sm text-slate-500">Commission, product purchase costs and expenses deducted from daily sales.</p>
+      </div>
+      <div className="divide-y divide-slate-100">
+        {items.map((item) => (
+          <div key={item.label} className="flex items-center justify-between px-6 py-4 text-sm">
+            <span className="font-medium text-slate-700">{item.label}</span>
+            <span className="font-semibold text-red-600">− PKR {money(item.amount)}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
 
 export default DailyHistory;

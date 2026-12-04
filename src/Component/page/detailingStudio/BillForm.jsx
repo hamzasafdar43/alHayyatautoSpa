@@ -98,7 +98,7 @@ function BillForm({
                   value={values.category}
                   disabled
                 />
-              </div>
+              </div>}
 
               {/* Car name input */}
               <div className="grid gap-x-4 md:grid-cols-2"><CustomInput name="carNameDetailing" type="text" label="Vehicle name" placeholder="e.g. Honda Civic" />
@@ -110,7 +110,7 @@ function BillForm({
                 option={detailingPolishOptions}
                 onChange={(e) => setFieldValue("polish", e.target.value)}
               />
-              </div>}
+              </div>
 
               {/* Detailing master select */}
               <div className="grid gap-x-4 md:grid-cols-2"><CustomSelect

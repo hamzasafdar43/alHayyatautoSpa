@@ -19,6 +19,7 @@ import ProtectedRoute from "./Component/protectRoutes/ProtectedRoute";
 import PublicRoute from "./Component/protectRoutes/PublicRoute";
 import React from "react";
 import Rents from "./Component/page/shopRent/Rents";
+import SalesOverview from "./Component/page/SalesOverview";
 import SignIn from "./Component/page/accounts/SignIn";
 import SignUp from "./Component/page/accounts/SignUp";
 import TaxiStand from "./Component/page/taxiStand/TaxiStand";
@@ -65,6 +66,8 @@ function App() {
               </ProtectedRoute>
             }
           >
+            <Route index element={<SalesOverview />} />
+            <Route path="analytics" element={<SalesOverview />} />
             <Route path="home" element={<Home />} />
             <Route path="oil-shop" element={<OilProductList />} />
             <Route path="accessories-shop" element={<AccessoriesProductList />} />
