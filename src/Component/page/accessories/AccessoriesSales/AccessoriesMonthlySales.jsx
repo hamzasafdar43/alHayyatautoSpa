@@ -71,8 +71,13 @@ function AccessoriesMonthlySales() {
   };
 
   return (
-    <section className="w-full"><div className="mb-5 flex items-end justify-between"><div><p className="text-xs font-bold uppercase tracking-wider text-blue-600">Monthly overview</p><h1 className="text-xl font-bold text-slate-800">Monthly sales records</h1><p className="text-sm text-slate-500">Review every accessories item sold this month.</p></div><span className="rounded-full bg-blue-50 px-3 py-1 text-sm font-bold text-blue-700">{rows.length} sales</span></div>
+    <div className="w-[90%]">
+      <div>
+        <h1 className="my-4 font-medium text-[24px]">Monthly Sale Record</h1>
+      </div>
+      <div>
         <CustomTable rows={rows} columns={columns} onClickDelete={deleteAccessoriesShopRecordHandler} onClick={updateAccessoriesShopRecordHandler} />
+      </div>
       <div>
         {isOpen &&
           <CustomModal isOpen={isOpen} onClose={() => setIsOpen(false)}>
@@ -96,7 +101,7 @@ function AccessoriesMonthlySales() {
           onConfirm={handleConfirmDelete}
         />
       )}
-    </section>
+    </div>
   );
 }
 

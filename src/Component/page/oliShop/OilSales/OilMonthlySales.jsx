@@ -1,6 +1,5 @@
 import React, { useState } from "react";
-import { useDeleteOilSaleMutation, useGetFilteredOilSalesQuery } from "../../../../features/Api";
-import CreateOilSaleBill from "./CreateOilSaleBill";
+import { useDeleteAccessoriesSaleMutation, useDeleteOilSaleMutation, useGetAllSaleAccessoriesQuery, useGetFilteredOilSalesQuery } from "../../../../features/Api";
 
 import CustomModal from "../../../common/CustomModal";
 import CustomPopup from "../../../common/CustomPopup";
@@ -11,7 +10,7 @@ function OilMonthlySales() {
   const [isOpen, setIsOpen] = useState(false)
   const [showDeletePopup, setShowDeletePopup] = useState(false);
   const [selectRecordIndex, setSelectRecordIndex] = useState(null);
-  const [deleteOilSale, { isLoading: isDeleting }] = useDeleteOilSaleMutation();
+  const [deleteAccessoriesSale, { isLoading: isDeleting }] = useDeleteOilSaleMutation();
   const { data: monthlySalesData = [] , refetch  : refetchDelete  } = useGetFilteredOilSalesQuery("month");
 
 
@@ -59,7 +58,7 @@ function OilMonthlySales() {
     try {
       if (!selectRecordIndex?.Id) return showToast("Invalid record ID", "error");
 
-      const response = await deleteOilSale(selectRecordIndex.Id).unwrap();
+      const response = await deleteAccessoriesSale(selectRecordIndex.Id).unwrap();
 
       showToast(response?.message || "Record deleted successfully", "success");
       setShowDeletePopup(false);
@@ -73,12 +72,17 @@ function OilMonthlySales() {
   };
 
   return (
-    <section className="w-full"><div className="mb-5 flex items-end justify-between"><div><p className="text-xs font-bold uppercase tracking-wider text-blue-600">Monthly overview</p><h1 className="text-xl font-bold text-slate-800">Monthly oil sales</h1><p className="text-sm text-slate-500">Review every oil product sold this month.</p></div><span className="rounded-full bg-blue-50 px-3 py-1 text-sm font-bold text-blue-700">{rows.length} sales</span></div>
+    <div className="w-[90%]">
+      <div>
+        <h1 className="my-4 font-medium text-[24px]">Monthly Sale Record</h1>
+      </div>
+      <div>
         <CustomTable rows={rows} columns={columns} onClickDelete={deleteAccessoriesShopRecordHandler} onClick={updateAccessoriesShopRecordHandler} />
+      </div>
       <div>
         {isOpen &&
           <CustomModal isOpen={isOpen} onClose={() => setIsOpen(false)}>
-            <CreateOilSaleBill selectedUpdateRecord={selectRecordIndex} setIsOpen={setIsOpen} />
+            <SaleItemsAccessoriesShop selectedUpdateRecord={selectRecordIndex} setIsOpen={setIsOpen} />
           </CustomModal>
 
         }
@@ -98,7 +102,7 @@ function OilMonthlySales() {
           onConfirm={handleConfirmDelete}
         />
       )}
-    </section>
+    </div>
   );
 }
 

@@ -1,10 +1,10 @@
 import React, { useState } from "react";
 import { IoCloseSharp } from "react-icons/io5";
-import { useDeleteDetailingBillMutation } from "../../../features/Api";
+import { useDeleteBillMutation } from "../../../features/Api";
 import CustomTable from "../../common/CustomTable";
 import CustomButton from "../../common/CustomButton";
 import { showToast } from "../../common/CustomToast";
-import DetailingBillForm from "./BillForm";
+import CarWashBill from "./BillForm";
 
 
 function DetailingStudioMonthlyRecord({ allCarWashBills = [] }) {
@@ -12,7 +12,7 @@ function DetailingStudioMonthlyRecord({ allCarWashBills = [] }) {
   const [isOpenUpdateRecord, setIsOpenUpdateRecord] = useState(false);
   const [selectedRecord, setSelectedRecord] = useState(null);
 
-  const [deleteDetailingBill] = useDeleteDetailingBillMutation();
+  const [deleteBill] = useDeleteBillMutation();
 
   // 🟨 Prepare table rows
   const rows = allCarWashBills.map((bill, index) => ({
@@ -22,7 +22,6 @@ function DetailingStudioMonthlyRecord({ allCarWashBills = [] }) {
       timeZone: "Asia/Karachi",
     }),
     CarName: bill.carNameDetailing,
-    Polish: bill.polish,
     CarWasher: bill.detailingMaster,
     Price: bill.detailingBill,
     Commission: bill.commission || 0,
@@ -43,9 +42,11 @@ function DetailingStudioMonthlyRecord({ allCarWashBills = [] }) {
   // 🟨 Confirm delete action
   const handleConfirmDelete = async () => {
     try {
-      const response = await deleteDetailingBill(selectedRecord.Id).unwrap();
-      showToast(response?.message || "Detailing record deleted successfully", "success");
-      setIsOpenDeleteRecord(false);
+      const response = await deleteBill(selectedRecord.Id).unwrap();
+      if (response?.message === "Bill deleted successfully") {
+        showToast(response.message, "success");
+        setTimeout(() => setIsOpenDeleteRecord(false), 800);
+      }
     } catch (error) {
       const errorMsg = error?.data?.message || "Failed to delete record!";
       showToast(errorMsg, "error");
@@ -65,9 +66,9 @@ function DetailingStudioMonthlyRecord({ allCarWashBills = [] }) {
   ];
 
   return (
-    <section className="w-full">
+    <div className="w-[90%]">
       {/* ===== Header ===== */}
-      <div className="mb-5 flex items-end justify-between"><div><p className="text-xs font-bold uppercase tracking-wider text-blue-600">Monthly overview</p><h1 className="text-xl font-bold text-slate-800">Detailing bill records</h1><p className="text-sm text-slate-500">Manage this month’s detailing services and payouts.</p></div><span className="rounded-full bg-blue-50 px-3 py-1 text-sm font-bold text-blue-700">{rows.length} records</span></div>
+      <h1 className="mb-2 font-[500] text-lg">Detailing Bill Record</h1>
 
       {/* ===== Records Table ===== */}
       <CustomTable
@@ -80,12 +81,16 @@ function DetailingStudioMonthlyRecord({ allCarWashBills = [] }) {
       {/* ===== Update Modal ===== */}
       {isOpenUpdateRecord && (
         <div className="fixed inset-0 bg-[rgba(0,0,0,0.7)] flex items-center justify-center z-50">
-          <div className="max-h-[90vh] w-[92%] overflow-y-auto rounded-2xl bg-white p-4 shadow-2xl sm:w-[580px]">
+          <div className="lg:w-[40%] sm:w-[50%] w-[90%] px-4 py-11 border-2 rounded-[10px] border-[#262626] bg-white">
             <div className="flex justify-end mb-2">
-              <button type="button" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100" onClick={() => setIsOpenUpdateRecord(false)}><IoCloseSharp size={22} /></button>
+              <IoCloseSharp
+                size={22}
+                className="cursor-pointer"
+                onClick={() => setIsOpenUpdateRecord(false)}
+              />
             </div>
 
-            <DetailingBillForm
+            <CarWashBill
               isOpenUpdateRecod={isOpenUpdateRecord}
               record={selectedRecord}
               setIsOpenUpdateRecod={setIsOpenUpdateRecord}
@@ -97,25 +102,27 @@ function DetailingStudioMonthlyRecord({ allCarWashBills = [] }) {
       {/* ===== Delete Confirmation Modal ===== */}
       {isOpenDeleteRecord && (
         <div className="fixed inset-0 bg-[rgba(0,0,0,0.7)] flex items-center justify-center z-50">
-          <div className="w-[92%] rounded-2xl bg-white px-6 py-7 shadow-2xl sm:w-[420px]">
-            <h1 className="text-center text-lg font-bold text-slate-800">
+          <div className="lg:w-[30%] sm:w-[40%] w-[90%] px-4 py-6 border-2 rounded-[10px] border-[#262626] bg-white">
+            <h1 className="text-center text-md mt-4">
               Are you sure you want to delete this record?
             </h1>
 
             <div className="flex gap-8 my-8 justify-center">
-              <CustomButton title="Delete" className="!h-11 !w-[130px] !bg-red-600"
+              <CustomButton
+                title="Delete"
+                className="!bg-[#D17C16] !text-[18px] !w-[130px] !h-[50px]"
                 onClick={handleConfirmDelete}
               />
               <CustomButton
                 title="Cancel"
-                className="!h-11 !w-[130px]"
+                className="!text-[18px] !w-[130px] !h-[50px]"
                 onClick={() => setIsOpenDeleteRecord(false)}
               />
             </div>
           </div>
         </div>
       )}
-    </section>
+    </div>
   );
 }
 
