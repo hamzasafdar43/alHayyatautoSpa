@@ -100,15 +100,13 @@ function Commission() {
 
 
   return (
-    <section className="w-full">
-      <div className="mb-5"><p className="text-xs font-bold uppercase tracking-wider text-blue-600">Staff payouts</p><h1 className="text-xl font-bold text-slate-800">Commission management</h1><p className="mt-1 text-sm text-slate-500">Review, filter and mark car-washer commission payments.</p></div>
+    <div className="w-[95%] md:w-[90%] mx-auto mt-6">
       {/* Filters Section */}
-      <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:flex lg:items-end lg:justify-between">
+      <div className="flex flex-col lg:flex-row justify-between gap-4 mb-6">
         {/* Car Washer Dropdown */}
         <div className="flex-1 min-w-[250px]">
-          <label className="mb-1.5 block text-sm font-semibold text-slate-700">Car washer</label>
           <select
-            className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
+            className="border border-gray-400 rounded-lg w-full p-2 text-[16px] font-medium focus:ring-2 focus:ring-blue-400"
             onChange={(e) => setSelectedCarWasher(e.target.value)}
             value={selectedCarWasher}
           >
@@ -122,10 +120,9 @@ function Commission() {
         </div>
 
         {/* Filter Type + Date Picker + Select All */}
-        <div className="mt-4 flex flex-1 flex-col gap-3 sm:flex-row sm:items-end lg:mt-0">
-          <div className="w-full"><label className="mb-1.5 block text-sm font-semibold text-slate-700">Report period</label>
+        <div className="flex-1 flex flex-col sm:flex-row gap-3 items-center min-w-[250px]">
           <select
-            className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
+            className="w-full border border-gray-400 rounded-lg p-2 text-[16px] font-medium focus:ring-2 focus:ring-blue-400"
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
           >
@@ -134,19 +131,18 @@ function Commission() {
             <option value="year">Year</option>
             <option value="custom">Custom</option>
           </select>
-          </div>
 
           {filterType === "custom" && (
             <DatePicker
               selected={startDate}
               onChange={(date) => setStartDate(date)}
-              className="h-11 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-blue-500 sm:w-auto"
+              className="border border-gray-400 rounded-lg p-2 text-[16px] w-full sm:w-auto"
             />
           )}
 
           <CustomButton
             title={selectAllMode ? "Unselect All" : "Select All"}
-            className="!h-11 !w-full sm:!w-[150px]"
+            className="!w-full sm:!w-[130px]"
             onClick={handleSelectAllClick}
           />
         </div>
@@ -154,18 +150,31 @@ function Commission() {
 
       {/* Table Section */}
       {selectedCarWasher && billsToUse.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center text-lg font-semibold text-slate-700">
+        <div className="text-lg font-semibold text-gray-700 text-center">
           No records found for{" "}
           <span className="text-blue-600">{selectedCarWasher}</span> on selected {filterType}.
         </div>
       ) : (
         <>
-          <CustomTable rows={rows} columns={columns} updateCommissionStatus={handleUpdateSingle} selectedAll={selectAllMode} />
+          <div className="overflow-x-auto">
+            <CustomTable
+              rows={rows}
+              columns={columns}
+              updateCommissionStatus={handleUpdateSingle}
+              selectedAll={selectAllMode}
+            />
+          </div>
 
           {selectedCarWasher && (
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <div className="rounded-xl border border-amber-100 bg-amber-50 p-4"><p className="text-sm font-semibold text-amber-800">Pending · {selectedCarWasher}</p><p className="mt-1 text-xl font-bold text-amber-700">PKR {totalPending}</p></div>
-              <div className="rounded-xl border border-emerald-100 bg-emerald-50 p-4"><p className="text-sm font-semibold text-emerald-800">Paid · {selectedCarWasher}</p><p className="mt-1 text-xl font-bold text-emerald-700">PKR {totalPaid}</p></div>
+            <div className="mt-6 space-y-2 text-center md:text-left">
+              <p className="text-md font-semibold text-gray-700">
+                Pending Commission ({selectedCarWasher}):{" "}
+                <span className="text-blue-600">PKR {totalPending}</span>
+              </p>
+              <p className="text-md font-semibold text-gray-700">
+                Paid Commission ({selectedCarWasher}):{" "}
+                <span className="text-green-600">PKR {totalPaid}</span>
+              </p>
             </div>
           )}
         </>
@@ -183,7 +192,7 @@ function Commission() {
           onConfirm={handleConfirm}
         />
       )}
-    </section>
+    </div>
   );
 }
 

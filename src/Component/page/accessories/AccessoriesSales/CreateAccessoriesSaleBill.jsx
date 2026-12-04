@@ -105,7 +105,12 @@ function CreateAccessoriesSaleBill({
   };
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-1"><div className="mb-6 border-b border-slate-100 px-4 pb-5 pt-3"><p className="text-xs font-bold uppercase tracking-wider text-blue-600">Sales entry</p><h1 className="mt-1 text-xl font-bold text-slate-800">{selectedUpdateRecord ? "Update accessories sale" : "Create accessories sale"}</h1><p className="mt-1 text-sm text-slate-500">Select a product, quantity and final selling amount.</p></div>
+    <div>
+      <h1 className="text-[#262626] font-[700] text-2xl mx-auto w-full flex justify-center">
+        {selectedUpdateRecord
+          ? "Update Accessories"
+          : "Accessories Sale Product"}
+      </h1>
 
       <Formik
         enableReinitialize
@@ -123,12 +128,18 @@ function CreateAccessoriesSaleBill({
           const totalCost = productCost * quantity;
 
           return (
-            <Form className="px-4 pb-4">
+            <Form>
               {/* Category (fixed) */}
-              <CustomInput name="category" type="text"  className="hidden" value={values.category} disabled />
+              <CustomInput
+                name="category"
+                type="text"
+                label="Category"
+                value={values.category}
+                disabled
+              />
 
               {/* Product Select */}
-              <div className="grid gap-x-4 md:grid-cols-2"><CustomSelect
+              <CustomSelect
                 name="productId"
                 label="Product Name"
                 option={saleProductOptions}
@@ -140,30 +151,28 @@ function CreateAccessoriesSaleBill({
               />
 
               {/* Quantity */}
-              <CustomInput name="quantitySold" type="number" label="Quantity sold" placeholder="0" />
-              </div>
+              <CustomInput name="quantitySold" type="number" label="Quantity" />
 
               {/* Price */}
               <CustomInput
                 name="sellingPrice"
                 type="number"
-                label="Total selling price (PKR)"
-                placeholder="0"
+                label="Total Price"
               />
               {sellingPrice < totalCost && values.sellingPrice !== "" && (
-                <p className="mt-1 rounded-lg bg-red-50 px-3 py-2 text-sm font-medium text-red-600">
-                  Selling price is below total cost: PKR {totalCost}
+                <p className="text-red-500 text-sm mt-1">
+                  Alert: Selling price is below total cost ({totalCost})
                 </p>
               )}
 
               {/* Submit Button */}
-              <div className="mt-6 border-t border-slate-100 pt-5">
+              <div className="mt-8 w-full">
                 <CustomButton
                   type="submit"
                   className={
                     sellingPrice < totalCost ? "hidden" : " display-block"
                   }
-                  title={selectedUpdateRecord ? "Save changes" : "Add sale"}
+                  title={selectedUpdateRecord ? "Update" : "Submit"}
                 />
               </div>
             </Form>

@@ -25,13 +25,14 @@ function AccessoriesTodaySales({ dailySales }) {
   })) || [];
 
   return (
-    <section className="w-full"><div className="mb-5 flex items-end justify-between"><div><p className="text-xs font-bold uppercase tracking-wider text-blue-600">Today</p><h1 className="text-xl font-bold text-slate-800">Today’s sales records</h1><p className="text-sm text-slate-500">Every accessories product sold during the current day.</p></div><span className="rounded-full bg-blue-50 px-3 py-1 text-sm font-bold text-blue-700">{rows.length} sales</span></div>
+    <div className='w-[90%] mx-auto'>
+      <h1 className='my-4 font-semibold text-2xl'>Today Sale Record</h1>
 
       <CustomTable
         rows={rows}
         columns={columns}
       />
-    </section>
+    </div>
   );
 }
 
